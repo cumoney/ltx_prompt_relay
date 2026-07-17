@@ -1,4 +1,5 @@
 import logging
+import json
 
 from comfy_api.latest import io
 
@@ -14,6 +15,26 @@ from .patches import detect_model_type, apply_patches
 from .advanced_options import PromptRelayAdvancedOptions, RelayOptions
 
 log = logging.getLogger(__name__)
+
+
+def _local_prompts_from_timeline_data(timeline_data):
+    if not timeline_data or not str(timeline_data).strip():
+        return []
+    try:
+        data = json.loads(timeline_data)
+    except (TypeError, json.JSONDecodeError):
+        return []
+    segments = data.get("segments") if isinstance(data, dict) else None
+    if not isinstance(segments, list):
+        return []
+    prompts = []
+    for segment in segments:
+        if not isinstance(segment, dict):
+            continue
+        prompt = str(segment.get("prompt") or "").strip()
+        if prompt:
+            prompts.append(prompt)
+    return prompts
 
 
 def _convert_to_latent_lengths(pixel_lengths, temporal_stride, latent_frames):
@@ -221,6 +242,9 @@ class PromptRelayEncodeTimeline(io.ComfyNode):
 
     @classmethod
     def execute(cls, model, clip, latent, global_prompt, max_frames, timeline_data, local_prompts, segment_lengths, epsilon, fps=24.0, time_units="frames", relay_options=None) -> io.NodeOutput:
+        timeline_prompts = _local_prompts_from_timeline_data(timeline_data)
+        if timeline_prompts:
+            local_prompts = " | ".join(timeline_prompts)
         patched, conditioning = _encode_relay(
             model, clip, latent, global_prompt, local_prompts, segment_lengths, epsilon, relay_options,
         )
