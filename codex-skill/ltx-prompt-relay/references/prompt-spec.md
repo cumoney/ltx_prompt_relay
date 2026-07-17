@@ -2,17 +2,17 @@
 
 ## 目标结构
 
-Prompt Relay 把完整正向 conditioning 组装为：
+Prompt Relay 时间轴提示词按以下概念组织：
 
 ```text
-global_prompt + local_prompt_1 + local_prompt_2 + ...
+global prompt + shot prompt 1 + shot prompt 2 + ...
 ```
 
-`global_prompt` 贯穿全片；每个 `local_prompt` 只在自己的时间段获得主要注意力。因此，固定事实放全局，时间变化放局部。重复固定信息会浪费词数，并让局部段落与全局锚点竞争。
+`Global Prompt` 贯穿全片；每个 `Shot Prompt` 只描述对应时间段的新增变化。因此，固定事实放全局，时间变化放分镜。重复固定信息会浪费词数，并让分镜动作不够清楚。
 
-镜头运动、拍摄手法、景别变化、焦距、构图变化、推拉摇移、跟拍和手持感默认是时间段内发生的局部信息，必须写入对应 `local_prompt`。只有全程固定镜头口播、固定机位直播或整段不动镜头这类贯穿全片的要求，才允许用一句最小约束放进 `global_prompt`。
+镜头运动、拍摄手法、景别变化、焦距、构图变化、推拉摇移、跟拍和手持感默认是时间段内发生的分镜信息，必须写入对应 `Shot Prompt`。只有全程固定镜头口播、固定机位直播或整段不动镜头这类贯穿全片的要求，才允许用一句最小约束放进 `Global Prompt`。
 
-全片持续存在的同期声策略可以写入 `global_prompt`。推荐模板：`Audio: on-set synchronous sound and live dialogue only, no background music, with natural room tone matching the visible space.`。体育场景可改为 `court ambience`，直播间可改为 `livestream room tone`。
+全片持续存在的同期声策略可以写入 `Global Prompt`。推荐模板：`Audio: on-set synchronous sound and live dialogue only, no background music, with natural room tone matching the visible space.`。体育场景可改为 `court ambience`，直播间可改为 `livestream room tone`。
 
 ## 英文注入稿
 
@@ -26,7 +26,7 @@ Shot 2 3.5s, prompt: Her right hand reaches for the mug and pauses just before t
 Shot 3 1.5s, prompt: She withdraws her hand, exhales softly, and looks toward the window while the camera holds steady.
 ```
 
-这段是 API payload。标题会由当前导入解析器过滤，`Shot N Ns, prompt:` 用于提取编号、秒数和局部提示词。除 ASCII 双引号中的真实中文台词外，其余内容保持英文。
+这段是英文提示词正文。`Shot N Ns, prompt:` 用于明确编号、秒数和分镜提示词。除 ASCII 双引号中的真实中文台词外，其余内容保持英文。
 
 ## 中文对白
 
@@ -136,4 +136,4 @@ worst quality, inconsistent motion, blurry, jittery, distorted, flicker
 - 是否存在抽象情绪、复杂物理、冲突光源、文字 logo 或过多主体。
 - 每个 Shot 内的机位、镜头运动和景别是否服务于该段事件；未请求时是否避免自创运动。
 - 总词数是否不超过 200。
-- 中文确认稿和负向词是否与 API payload 分离，中文对白是否仅出现在 ASCII 双引号内。
+- 中文确认稿和负向词是否与英文提示词分离，中文对白是否仅出现在 ASCII 双引号内。

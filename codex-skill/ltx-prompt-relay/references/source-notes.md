@@ -5,7 +5,7 @@
 ## Prompt Relay 作者项目
 
 - 项目主页：https://github.com/GordonChen19/Prompt-Relay
-- 作者实现把 `global_prompt` 用作贯穿视频的人物、物体和场景锚点，把有序 `local_prompts` 分配到指定时间段。
+- 作者实现把全局提示词用作贯穿视频的人物、物体和场景锚点，把有序分镜提示词分配到指定时间段。
 - 论文项目的公开实现主要以 Wan 2.2 为例。把提示词写法用于 LTX 是本地 ComfyUI 插件适配后的工程组合，不应表述为作者仓库官方验证了 LTX。
 
 ## LTX 官方提示词规则
@@ -27,9 +27,9 @@
 
 ## 本 skill 的工程推导
 
-Prompt Relay 会把 global 和所有 local 文本拼成完整 conditioning，再用时间路由限制每个 local 的主要作用区间。由此推导：
+Prompt Relay 的提示词接力思路是：全局提示词提供稳定锚点，分镜提示词按时间段提供变化。由此推导：
 
-- 英文总词数预算应用于 global 与所有 local 的合计，而不是每段各 200 词。
-- 固定描述不应在每个 local 重复。
-- 中文确认稿必须完全离开 API payload，否则会进入 global conditioning；实际中文对白是例外，必须只放在对应 local prompt 的 ASCII 双引号内，并由英文注明说话人与 `in Mandarin`。
-- 负向约束应走独立 negative conditioning，而不是塞入正向 global。
+- 英文总词数预算应用于全局提示词与所有分镜提示词的合计，而不是每段各 200 词。
+- 固定描述不应在每个分镜里重复。
+- 中文确认稿必须完全离开英文提示词；实际中文对白是例外，必须只放在对应分镜的 ASCII 双引号内，并由英文注明说话人与 `in Mandarin`。
+- 负向约束应走独立 negative prompt，而不是塞入正向全局提示词。

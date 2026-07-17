@@ -411,7 +411,7 @@ class TimelineEditor {
       // Update local_prompts widget immediately so a workflow run picks up the latest text
       // even if the debounced commit hasn't fired yet.
       if (this.localPromptsWidget) {
-        this.localPromptsWidget.value = this.timeline.segments.map(s => s.prompt).join("\n");
+        this.localPromptsWidget.value = this.timeline.segments.map(s => s.prompt).join(" ");
       }
       this.render();
       // Debounce the heavier timeline_data JSON write.
@@ -947,7 +947,7 @@ class TimelineEditor {
   syncWidgetsFromTimeline() {
     const segs = this.timeline.segments;
     if (this.timelineDataWidget) this.timelineDataWidget.value = JSON.stringify(this.timeline);
-    if (this.localPromptsWidget) this.localPromptsWidget.value = segs.map(s => s.prompt).join("\n");
+    if (this.localPromptsWidget) this.localPromptsWidget.value = segs.map(s => s.prompt).join(" ");
     if (this.segmentLengthsWidget) this.segmentLengthsWidget.value = segs.map(s => s.length).join(", ");
   }
 

@@ -1,4 +1,4 @@
 interface:
   display_name: "LTX Prompt Relay 提示词"
-  short_description: "生成并验证注入 LTX 时间轴的中英提示词"
-  default_prompt: "Use $ltx-prompt-relay to generate, validate, and inject my shot plan through the verified Prompt Relay bridge."
+  short_description: "生成 LTX 时间轴中英提示词，并在确认后提交注入"
+  default_prompt: "Use $ltx-prompt-relay to generate and validate my LTX Prompt Relay shot prompts, then ask whether to revise or inject the current version."
